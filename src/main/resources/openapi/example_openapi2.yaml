@@ -1,0 +1,1172 @@
+openapi: 3.1.0
+info:
+  title: Stock Orders API
+  description: Stock Orders API for managing stock orders in shop service.
+  version: 1.0.0
+servers:
+  - url: https://pro-dm.oreillyauto.com
+    description: Production server
+  - url: http://staging-pro-dm.oreillyauto.com
+    description: Staging server
+  - url: http://qa-pro-dm.oreillyauto.com
+    description: QA server
+  - url: http://dev-pro-dm.oreillyauto.com
+    description: Development server
+
+paths:
+  /api/v1/orders/stock-orders:
+    post:
+      summary: The API will be used to create Stock Order.
+      tags:
+        - public
+      description: API to create Stock Order.
+      operationId: create-stock-order
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+      requestBody:
+        description: Create Stock Order request body
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStockOrderRequest"
+            examples:
+              CreateStockOrderRequestExample:
+                $ref: "#/components/examples/CreateStockOrderRequestExample"
+      responses:
+        "201":
+          $ref: "#/components/responses/CreateStockOrderSuccess"
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/ShopNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
+        "415":
+          $ref: "#/components/responses/UnSupportedMediaTypeResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+  /api/v1/orders/stock-orders?shopId={shopId}&limit={limit}&offset={offset}:
+    get:
+      summary: This API will be used to get Stock Orders.
+      tags:
+        - public
+      description: API to get Stock Orders.
+      operationId: get-stock-orders
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/shopId"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/GetStockOrderSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/ShopNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+  /api/v1/orders/stock-orders/{stockOrderId}:
+    get:
+      summary: The API will be used to get Stock Order.
+      tags:
+        - public
+      description: API to get Stock Order and details
+      operationId: get-stock-order-detail
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/stockOrderId"
+      responses:
+        "200":
+          $ref: "#/components/responses/GetStockOrderDetailSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+    put:
+      summary: The API will be used to update Stock Order.
+      tags:
+        - public
+      description: API to update Stock Order.
+      operationId: update-stock-order
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/stockOrderId"
+      requestBody:
+        description: Update Stock Order request body
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStockOrderRequest"
+            examples:
+              UpdateStockOrderRequestExample:
+                $ref: "#/components/examples/UpdateStockOrderRequestExample"
+      responses:
+        "204":
+          $ref: "#/components/responses/UpdateStockOrderSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+    patch:
+      summary: The API will be used to update Stock Order quantity
+      tags:
+        - public
+      description: API to partially update Stock Order.
+      operationId: patch-stock-order
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/stockOrderId"
+      requestBody:
+        description: Partially update Stock Order request body
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BaseStockOrderRequest"
+            examples:
+              UpdateStockOrderRequestExample:
+                $ref: "#/components/examples/UpdateStockOrderRequestExample"
+      responses:
+        "204":
+          $ref: "#/components/responses/UpdateStockOrderSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+    delete:
+      summary: The API will be used to delete Stock Order.
+      tags:
+        - public
+      description: API to delete Stock Order.
+      operationId: delete-stock-order
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/stockOrderId"
+      responses:
+        "204":
+          $ref: "#/components/responses/DeleteStockOrderSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderDetailNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+  /api/v1/orders/stock-order-details:
+    post:
+      summary: The API will be used to create Stock Order Detail for a specific Stock Order.
+      tags:
+        - public
+      description: API to create Stock Order Detail.
+      operationId: create-stock-order-detail
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+      requestBody:
+        description: Create Stock Order Detail request body
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StockOrderDetailRequest"
+            examples:
+              CreateStockOrderRequestExample:
+                $ref: "#/components/examples/StockOrderDetailRequestExample"
+      responses:
+        "201":
+          $ref: "#/components/responses/CreateStockOrderDetailSuccess"
+        "400":
+          $ref: '#/components/responses/BadRequestResponse'
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/ShopNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+
+  /api/v1/orders/stock-orders-count?shopId={shopId}&line={line}&item={item}:
+    get:
+      summary: The API will be used to get the count of Stock Orders matching the line and item in a given shop ID.
+      tags:
+        - public
+      description: API to get the count of Stock Orders matching the line and item.
+      operationId: get-stock-order-count-by-line-and-item
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/shopId"
+        - $ref: "#/components/parameters/line"
+        - $ref: "#/components/parameters/item"
+      responses:
+        "200":
+          $ref: "#/components/responses/GetStockOrderCountByLineItemSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+  /api/v1/orders/stock-orders-quantity?shopId={shopId}&line={line}&item={item}&limit={limit}&offset={offset}:
+    get:
+      summary: The API will be used to get Stock Orders matching the line and item along with quantity of the given line and item.
+      tags:
+        - public
+      description: API to get Stock Orders matching the line and item along with quantity of the given line and item.
+      operationId: get-stock-order-by-line-and-item
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/shopId"
+        - $ref: "#/components/parameters/line"
+        - $ref: "#/components/parameters/item"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+      responses:
+        "200":
+          $ref: "#/components/responses/GetStockOrderQuantityByLineItemSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+  /api/v1/stock-order-details/{stockOrderDetailId}:
+    patch:
+      summary: The API will be used to patch Stock Order Detail. Modify the quantity of a specific Stock Order Detail.
+      tags:
+        - public
+      description: API to update Stock Order Detail.
+      operationId: update-stock-order-detail
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/stockOrderDetailId"
+      requestBody:
+        description: Update Stock Order Detail request body
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchStockOrderDetailRequest"
+            examples:
+              UpdateStockOrderRequestExample:
+                $ref: "#/components/examples/PatchStockOrderDetailRequestExample"
+      responses:
+        "204":
+          $ref: "#/components/responses/UpdateStockOrderSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+    delete:
+      summary: The API will be used to delete Stock Order Detail.
+      tags:
+        - public
+      description: API to delete Stock Order Detail.
+      operationId: delete-stock-order-detail
+      security:
+        - BearerAuth: [ ]
+      parameters:
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/Authorization"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/stockOrderDetailId"
+      responses:
+        "204":
+          $ref: "#/components/responses/DeleteStockOrderDetailSuccess"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/AccessForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/StockOrderNotFoundResponse"
+        "406":
+          $ref: "#/components/responses/NotAcceptableResponse"
+        "422":
+          $ref: "#/components/responses/StockOrderBadRequestResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponse"
+components:
+  schemas:
+    SupportedLanguages:
+      type: string
+      enum:
+        - en-US
+        - en-CA
+        - es-US
+        - es-MX
+        - fr-FR
+        - fr-CA
+      description: Supported language codes.
+      example: en-US
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+    ErrorDetail:
+      type: object
+      properties:
+        code:
+          type: string
+        field:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
+    StockOrderDetail:
+      type: object
+      properties:
+        stockOrderDetailId:
+          type: integer
+          description: The unique identifier for the stock order detail.
+        line:
+          type: string
+          description: The product line identifier.
+          x-field-extra-annotation: "@NotBlank(message = \"line must not be blank. Give a valid line.\") 
+                @NotNull(message = \"line must not be null. Give a valid line.\") 
+                @Pattern(regexp = \"^[a-zA-Z0-9]{1,5}$\", message = \"line is required and must be alphanumeric. Up to 5 characters.\")"
+        item:
+          type: string
+          description: The product item identifier.
+          x-field-extra-annotation: "@NotBlank(message = \"item must not be blank. Give a valid item.\") 
+                @NotNull(message = \"item must not be null. Give a valid item.\") 
+                @Pattern(regexp = \"^[a-zA-Z0-9]{1,10}$\", message = \"item is required and must be alphanumeric. Up to 10 characters.\")"
+        notes:
+          type: string
+          description: Additional notes for the stock order detail.
+          x-field-extra-annotation: "@Size(max = 512, message = \"notes must not exceed 512 characters.\")"
+        description:
+          type: string
+          description: Description of the stock order detail.
+          x-field-extra-annotation: "@Size(max = 152, message = \"description must not exceed 152 characters.\")"
+        quantity:
+          type: integer
+          description: The quantity of the part type in the stock order.
+          x-field-extra-annotation: "@NotNull(message = \"quantity must not be null. Give a valid quantity.\") 
+                    @Min(value = 1, message = \"quantity must be at least 1.\") 
+                    @Max(value = 9999, message = \"quantity must not exceed 9999.\")"
+        language:
+          type: string
+          description: The language code for the stock order detail.
+          x-field-extra-annotation: "@NotBlank(message = \"language must not be blank. Give a valid language.\") 
+                @NotNull(message = \"language must not be null. Give a valid language.\") 
+                @Pattern(regexp = \"^(en|es)$\", message = \"language must be either 'en' or 'es'.\")"
+          enum:
+            - en
+            - es
+      required:
+        - line
+        - item
+        - quantity
+    GetStockOrderDetailResponse:
+      allOf:
+        - type: object
+          properties:
+            stockOrderId:
+              type: integer
+        - $ref: "#/components/schemas/BaseStockOrderRequest"
+    GetStockOrderCountByLineItemResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: The count of stock orders matching the line and item.
+          example: 5
+    GetStockOrderQuantityByLineItemListResponse:
+      type: object
+      properties:
+        stockOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/GetStockOrderQuantityByLineItemResponse"
+        line:
+          type: string
+          description: The product line identifier.
+        item:
+          type: string
+          description: The product item identifier.
+        offset:
+          type: integer
+          description: The number of results skipped before starting to collect the result set.
+          minimum: 0
+        limit:
+          type: integer
+          description: The maximum number of results to return.
+          minimum: 1
+          maximum: 500
+        totalCount:
+          type: integer
+          description: The total number of results available.
+    GetStockOrderQuantityByLineItemResponse:
+      type: object
+      properties:
+        stockOrderId:
+          type: integer
+          description: The ID of the stock order.
+        orderName:
+          type: string
+          description: The name of the stock order.
+        stockOrderDetailId:
+          type: integer
+          description: The ID of the stock order detail.
+        quantity:
+          type: integer
+          description: The quantity of the part type in the stock order.
+    BaseStockOrderRequest:
+      type: object
+      properties:
+        orderName:
+          type: string
+          description: The name of the stock order.
+          x-field-extra-annotation: "@NotBlank(message = \"orderName must not be blank. Give a valid orderName.\") 
+            @NotNull(message = \"orderName must not be null. Give a valid orderName.\") 
+            @Pattern(regexp = \"^(?=.*[a-zA-Z])[a-zA-Z0-9 @!#$%&()]{1,32}$\", message = \"orderName is required, must contain at least one letter, and may include @!#$%&(). Up to 32 characters.\")"
+        purchaseOrderNumber:
+          type: string
+          description: The purchase order number associated with the stock order.
+          x-field-extra-annotation: "@NotBlank(message = \"purchaseOrderNumber must not be blank. Give a valid purchaseOrderNumber.\") 
+            @NotNull(message = \"purchaseOrderNumber must not be null. Give a valid purchaseOrderNumber.\")
+            @Pattern(regexp = \"^[a-zA-Z0-9 @!#$%&()]{1,22}$\", message = \"purchaseOrderNumber must be alphanumeric and may include @!#$%&(). Up to 22 characters.\")"
+        orderDetails:
+          type: array
+          items:
+            $ref: "#/components/schemas/StockOrderDetail"
+          x-field-extra-annotation: "@NotEmpty(message = \"Order Details should not be empty\")"
+      required:
+        - orderName
+        - purchaseOrderNumber
+        - orderDetails
+    CreateStockOrderRequest:
+      allOf:
+        - type: object
+          properties:
+            shopId:
+              type: integer
+        - $ref: "#/components/schemas/BaseStockOrderRequest"
+      required:
+        - shopId
+        - orderName
+    UpdateStockOrderRequest:
+      allOf:
+        - $ref: "#/components/schemas/BaseStockOrderRequest"
+    StockOrder:
+      type: object
+      properties:
+        stockOrderId:
+          type: string
+          description: The unique identifier for the stock order.
+        orderName:
+          type: string
+          description: The name of the stock order.
+    GetStockOrderResponse:
+      type: object
+      properties:
+        stockOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/StockOrder"
+        offset:
+          type: integer
+          description: The number of results skipped before starting to collect the result set.
+          minimum: 0
+        limit:
+          type: integer
+          description: The maximum number of results to return.
+          minimum: 1
+          maximum: 500
+        totalCount:
+          type: integer
+          description: The total number of results available.
+    StockOrderDetailRequest:
+      type: object
+      properties:
+        stockOrderId:
+          type: integer
+          description: The ID of the stock order to which the detail belongs.
+          x-field-extra-annotation: "@NotNull(message = \"stockOrderId must not be null. Give a valid stockOrderId.\")"
+        line:
+          type: string
+          description: The product line identifier.
+          x-field-extra-annotation: "@NotBlank(message = \"line must not be blank. Give a valid line.\") 
+                @NotNull(message = \"line must not be null. Give a valid line.\") 
+                @Pattern(regexp = \"^[a-zA-Z0-9]{1,5}$\", message = \"line is required and must be alphanumeric. Up to 5 characters.\")"
+        item:
+          type: string
+          description: The product item identifier.
+          x-field-extra-annotation: "@NotBlank(message = \"item must not be blank. Give a valid item.\") 
+                @NotNull(message = \"item must not be null. Give a valid item.\") 
+                @Pattern(regexp = \"^[a-zA-Z0-9]{1,10}$\", message = \"item is required and must be alphanumeric. Up to 10 characters.\")"
+        quantity:
+          type: integer
+          description: The quantity of the part type in the stock order.
+          x-field-extra-annotation: "@NotNull(message = \"quantity must not be null. Give a valid quantity.\") 
+                    @Min(value = 1, message = \"quantity must be at least 1.\") 
+                    @Max(value = 9999, message = \"quantity must not exceed 9999.\")"
+      required:
+        - stockOrderId
+        - line
+        - item
+        - quantity
+    PatchStockOrderDetailRequest:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          description: The quantity of the part type in the stock order.
+          x-field-extra-annotation: "@NotNull(message = \"quantity must not be null. Give a valid quantity.\") 
+                    @Min(value = 1, message = \"quantity must be at least 1.\") 
+                    @Max(value = 9999, message = \"quantity must not exceed 9999.\")"
+
+  parameters:
+    Authorization:
+      name: Authorization
+      description: Basic authentication header.
+      in: header
+      required: true
+      schema:
+        type: string
+        example: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+    Content-Type:
+      name: Content-Type
+      description: The content type of the request body.
+      in: header
+      required: true
+      schema:
+        type: string
+        enum:
+          - application/json
+    Accept-Language:
+      name: Accept-Language
+      description: The language code for the request (RFC 2616 format).
+      in: header
+      required: true
+      schema:
+        $ref: '#/components/schemas/SupportedLanguages'
+    X-Request-ID:
+      name: X-Request-ID
+      description: Unique identifier for tracing the request.
+      in: header
+      required: true
+      schema:
+        type: string
+    shopId:
+      name: shopId
+      description: The ID of the Shop.
+      in: query
+      required: true
+      schema:
+        type: number
+        example: 20202
+    line:
+      name: line
+      description: The product line identifier.
+      in: query
+      required: true
+      schema:
+        type: string
+        example: "AFZ"
+    item:
+      name: item
+      in: query
+      required: true
+      description: The product item identifier.
+      schema:
+        type: string
+        example: "87219"
+    limit:
+      name: limit
+      description: The maximum number of results to return.
+      in: query
+      required: false
+      schema:
+        type: integer
+        example: 10
+        minimum: 1
+        maximum: 500
+    offset:
+      name: offset
+      description: The number of results to skip before starting to collect the result set.
+      in: query
+      required: false
+      schema:
+        type: integer
+        example: 2
+        minimum: 0
+    stockOrderId:
+      name: stockOrderId
+      description: The ID of the stock order.
+      in: path
+      required: true
+      schema:
+        type: number
+        example: 12345
+    stockOrderDetailId:
+      name: stockOrderDetailId
+      description: The ID of the stock order detail.
+      in: path
+      required: true
+      schema:
+        type: integer
+        example: 12345
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  examples:
+    GetStockOrderResponseExample:
+      value:
+        stockOrders:
+          - stockOrderId: 12345
+            orderName: "Stock Order 1"
+          - stockOrderId: 67890
+            orderName: "Stock Order 2"
+        offset: 0
+        limit: 2
+        totalCount: 20
+    StockOrderBadRequestExampleResponse:
+      value:
+        code: ACCESS_REQUEST_VALIDATION_ERROR
+        message: Input validation failed.
+        details:
+          - code: INVALID_SHOP_ID
+            field: shopId
+          - code: MISSING_STOCK_ORDER_NAME
+            field: orderName
+    GetStockOrderCountByLineItemSuccessExample:
+      value:
+        count: 5
+    GetStockOrderQuantityByLineItemListResponseExample:
+      value:
+        stockOrders:
+          - stockOrderId: 12345
+            orderName: "Engine Oil Stocks"
+            quantity: 10
+            stockOrderDetailId: 989283
+          - stockOrderId: 67890
+            orderName: "Brake pad Stocks"
+            quantity: 5
+            stockOrderDetailId: 123456
+          - stockOrderId: 54321
+            orderName: "Stock Order 3"
+            quantity: 0
+            stockOrderDetailId: 98765
+          - stockOrderId: 98798
+            orderName: "Stock Order 4"
+            stockOrderDetailId: 456789
+            quantity: 0
+        line: "AFZ"
+        item: "87219"
+        offset: 0
+        limit: 2
+        totalCount: 2
+    StockOrderDetailNotFoundResponseExample:
+      value:
+        code: STOCK_ORDER_DETAIL_NOT_FOUND
+        message: The specified stock order detail ID does not exist.
+        details:
+          - code: STOCK_ORDER_DETAIL_NOT_FOUND
+            message: The specified stock order detail ID does not exist.
+    BadRequestExampleResponse:
+      value:
+        code: 400 BAD_REQUEST
+        details:
+          - code: NOTNULL_ORDERNAME
+            field: orderName
+            message: orderName must not be null. Give a valid orderName.
+          - code: NOTBLANK_ORDERNAME
+            field: orderName
+            message: orderName must not be blank. Give a valid orderName.
+          - code: INVALID_ORDERNAME,
+            field: orderName,
+            message: orderName is required, must contain at least one letter. Up to 32 characters.
+          - code: NOTNULL_PURCHASEORDERNUMBER
+            field: purchaseOrderNumber
+            message: purchaseOrderNumber must not be null. Give a valid purchaseOrderNumber.
+          - code: NOTBLANK_PURCHASEORDERNUMBER
+            field: purchaseOrderNumber
+            message: purchaseOrderNumber must not be blank. Give a valid purchaseOrderNumber.
+          - code: INVALID_PURCHASEORDERNUMBER
+            field: purchaseOrderNumber
+            message: purchaseOrderNumber must be alphanumeric and may include @!#$%&(). Up to 22 characters.
+          - code: NOTNULL_ORDERDETAILS
+            field: orderDetails
+            message: orderDetails must not be null. Give a valid orderDetails.
+          - code: NOTEMPTY_ORDERDETAILS
+            field: orderDetails
+            message: Order Details should not be empty.
+          - code: INVALID_ORDERDETAILS
+            field: orderDetails
+            message: JSON parse error \':'\ LanguageEnum, problem \':'\ Unexpected value 'fr'
+          - code: INVALID_STOCKORDERID
+            field: stockOrderId
+            message: JSON parse error Cannot coerce String value (\"236\") to `java.lang.Integer` value (but might if coercion using `CoercionConfig` was enabled)
+          - code: NOTNULL_LINE
+            field: line
+            message: line must not be null. Give a valid line.
+          - code: NOTBLANK_LINE
+            field: line
+            message: line must not be blank. Give a valid line.
+          - code: INVALID_LINE
+            field: line
+            message: line is required and must be alphanumeric. Up to 5 characters.
+          - code: NOTNULL_ITEM
+            field: item
+            message: item must not be null. Give a valid item.
+          - code: NOTBLANK_ITEM
+            field: item
+            message: item must not be blank. Give a valid item.
+          - code: INVALID_ITEM
+            field: item
+            message: item is required and must be alphanumeric. Up to 10 characters.
+          - code: INVALID_NOTES
+            field: notes
+            message: notes must not exceed 512 characters.
+          - code: INVALID_DESCRIPTION
+            field: description
+            message: description must not exceed 152 characters.
+          - code: NOTBLANK_DESCRIPTION
+            field: description
+            message: description must not be blank. Give a valid description.
+          - code: NOTNULL_QUANTITY
+            field: quantity
+            message: quantity must not be null. Give a valid quantity.
+          - code: NOTBLANK_QUANTITY
+            field: quantity
+            message: quantity must not be blank. Give a valid quantity.
+          - code: INVALID_QUANTITY
+            field: quantity
+            message: JSON parse error Cannot coerce Floating-point value (10.5) to `java.lang.Integer` value (but could if coercion was enabled using `CoercionConfig`)
+          - code: MIN_QUANTITY
+            field: quantity
+            message: quantity must be at least 1.
+          - code: MAX_QUANTITY
+            field: quantity
+            message: quantity must not exceed 9999.
+          - code: NOTNULL_LANGUAGE
+            field: language
+            message: language must not be null. Give a valid language.
+          - code: NOTBLANK_LANGUAGE
+            field: language
+            message: language must not be blank. Give a valid language.
+          - code: INVALID_LANGUAGE
+            field: language
+            message: language must be either 'en' or 'es'.
+          - code: MIN_SHOPID,
+            field: shopId,
+            message: must be greater than or equal to 1
+          - code: NOTNULL_SHOPID,
+            field: shopId,
+            message: must not be null
+    MissingAcceptLanguageHeaderResponseExample:
+      value:
+        status: ERROR
+        message: MISSING_HEADER
+        errors:
+          - code: MISSING_ACCEPT-LANGUAGE
+            message: Required header 'Accept-Language' is not present.
+    MissingContentTypeHeaderResponseExample:
+      value:
+        status: ERROR
+        message: MISSING_HEADER
+        errors:
+          - code: MISSING_CONTENT-TYPE
+            message: Required header 'Content-Type' is not present.
+    InternalServerErrorResponseExample:
+      value:
+        code: INTERNAL_SERVER_ERROR
+        message: An unexpected error occurred while processing the request.
+        details:
+          - code: DATABASE_ERROR
+            message: Unable to connect to the database.
+          - code: UNKNOWN_ERROR
+            message: An unknown error occurred.
+    UnauthorizedResponseExample:
+      value:
+        code: 401 UNAUTHORIZED
+        message: Unauthorized access to the resource.
+        details:
+          - code: 401 UNAUTHORIZED
+            message: User is not authorized to access <URL>
+    AccessionForbiddenResponseExample:
+      value:
+        code: FORBIDDEN_ACCESS
+        message: Access is Forbidden due to Authorization failure.
+        details:
+          - code: TOKEN_EXPIRED
+            message: Token Expired or Missing Permission to access.
+    ShopNotFoundResponseExample:
+      value:
+        code: SHOP_NOT_FOUND
+        message: The specified shop ID does not exist.
+        details:
+          - code: SHOP_NOT_FOUND
+            message: The specified shop ID does not exist.
+    InvalidAcceptLanguageHeaderResponseExample:
+      value:
+        code: 406 NOT_ACCEPTABLE
+        errors:
+          - code: INVALID_ACCEPT-LANGUAGE
+            field: Accept-Language
+            message: Invalid value for Accept-Language.
+    UnSupportedMediaTypeResponseExample:
+      value:
+        code: UNSUPPORTED_MEDIA_TYPE
+        message: The request content type is not supported.
+        details:
+          - code: UNSUPPORTED_MEDIA_TYPE
+            message: The request content type is not supported. Supported types are application/json.
+    CreateStockOrderRequestExample:
+      value:
+        shopId: 20202
+        orderName: "Stock Order 1"
+        purchaseOrderNumber: "PO123456"
+        orderDetails:
+          - line: "Line1"
+            item: "Item1"
+            notes: "First stock order detail"
+            description: "Description for Item1"
+            quantity: 10
+            language: "en"
+          - line: "Line2"
+            item: "Item2"
+            notes: "Second stock order detail"
+            description: "Description for Item2"
+            quantity: 5
+            language: "en"
+    UpdateStockOrderRequestExample:
+      value:
+        orderName: "Updated Stock Order"
+        purchaseOrderNumber: "PO123456"
+        orderDetails:
+          - line: "Line1"
+            item: "Item1"
+            notes: "Updated first stock order detail"
+            description: "Description for Item1"
+            quantity: 15
+            language: "en"
+          - line: "Line2"
+            item: "Item2"
+            notes: "Updated second stock order detail"
+            description: "Description for Item2"
+            quantity: 8
+            language: "en"
+    GetStockOrderDetailResponseExample:
+      value:
+        stockOrderId: 12345
+        orderName: "Stock Order 1"
+        purchaseOrderNumber: "PO123456"
+        orderDetails:
+          - line: "Line1"
+            item: "Item1"
+            notes: "Updated first stock order detail"
+            description: "Description for Item1"
+            quantity: 15
+            language: "en"
+          - line: "Line2"
+            item: "Item2"
+            notes: "Updated second stock order detail"
+            description: "Description for Item2"
+            quantity: 8
+            language: "en"
+    StockOrderNotFoundResponseExample:
+      value:
+        code: VALIDATION_ERROR
+        message: Stock order Validation Error.
+        details:
+          - code: STOCK_ORDER_NOT_FOUND
+            message: The specified stock order ID does not exist.
+    StockOrderDetailRequestExample:
+      value:
+        stockOrderId: 12345
+        line: "AFZ"
+        item: "87219"
+        quantity: 10
+    PatchStockOrderDetailRequestExample:
+      value:
+        quantity: 5
+    ConflictResponseExample:
+      value:
+        code: CONFLICT
+        message: The request could not be completed due to a conflict with the current state of the resource.
+        details:
+          - code: STOCK_ORDER_ALREADY_EXISTS
+            message: A stock order with the same details already exists.
+  responses:
+    CreateStockOrderSuccess:
+      description: Create Stock Order Success.
+    CreateStockOrderDetailSuccess:
+      description: Create Stock Order Detail Success.
+    UpdateStockOrderSuccess:
+      description: Update Stock Order Success.
+    BadRequestResponse:
+      description: Bad request, invalid data provided.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            BadRequestExampleResponse:
+              $ref: '#/components/examples/BadRequestExampleResponse'
+            MissingAcceptLanguageHeaderResponseExample:
+              $ref: '#/components/examples/MissingAcceptLanguageHeaderResponseExample'
+            MissingContentTypeHeaderResponseExample:
+              $ref: '#/components/examples/MissingContentTypeHeaderResponseExample'
+    UnauthorizedResponse:
+      description: Unauthorized, the user is not authorized to access this resource.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            UnauthorizedResponseExample:
+              $ref: "#/components/examples/UnauthorizedResponseExample"
+    AccessForbiddenResponse:
+      description: Access Forbidden, the user does not have permission to access this resource.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            AccessionForbiddenResponseExample:
+              $ref: "#/components/examples/AccessionForbiddenResponseExample"
+    ShopNotFoundResponse:
+      description: Shop not found, the specified shop ID does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            ShopNotFoundResponseExample:
+              $ref: "#/components/examples/ShopNotFoundResponseExample"
+    NotAcceptableResponse:
+      description: Invalid Accept-Language header, the provided language code is not supported.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            InvalidAcceptLanguageHeaderResponseExample:
+              $ref: "#/components/examples/InvalidAcceptLanguageHeaderResponseExample"
+    StockOrderNotFoundResponse:
+      description: Stock Order not found, the specified stock order ID does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            StockOrderNotFoundResponseExample:
+              $ref: "#/components/examples/StockOrderNotFoundResponseExample"
+    GetStockOrderSuccess:
+      description: Get Stock Order Success.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GetStockOrderResponse"
+          examples:
+            GetStockOrderResponseExample:
+              $ref: "#/components/examples/GetStockOrderResponseExample"
+    GetStockOrderDetailSuccess:
+      description: Get Stock Order Detail Success.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GetStockOrderDetailResponse"
+          examples:
+            GetStockOrderDetailResponseExample:
+              $ref: "#/components/examples/GetStockOrderDetailResponseExample"
+    GetStockOrderCountByLineItemSuccess:
+      description: Get Stock Order Count by Line and Item Success.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GetStockOrderCountByLineItemResponse"
+          examples:
+            GetStockOrderCountByLineItemSuccessExample:
+              $ref: "#/components/examples/GetStockOrderCountByLineItemSuccessExample"
+    GetStockOrderQuantityByLineItemSuccess:
+      description: Get Stock Order Quantity by Line and Item Success.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GetStockOrderQuantityByLineItemListResponse"
+          examples:
+            GetStockOrderQuantityByLineItemListResponseExample:
+              $ref: "#/components/examples/GetStockOrderQuantityByLineItemListResponseExample"
+    StockOrderDetailNotFoundResponse:
+      description: Stock Order Detail not found, the specified stock order detail ID does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            StockOrderDetailNotFoundResponseExample:
+              $ref: "#/components/examples/StockOrderDetailNotFoundResponseExample"
+
+    StockOrderBadRequestResponse:
+      description: Bad request, invalid data provided for Stock Order.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            StockOrderBadRequestExampleResponse:
+              $ref: "#/components/examples/StockOrderBadRequestExampleResponse"
+    DeleteStockOrderSuccess:
+      description: Delete Stock Order Success.
+    DeleteStockOrderDetailSuccess:
+      description: Delete Stock Order Detail Success.
+    InternalServerErrorResponse:
+      description: Internal server error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            InternalServerErrorResponseExample:
+              $ref: "#/components/examples/InternalServerErrorResponseExample"
+    ConflictResponse:
+      description: Conflict, the request could not be completed due to a conflict with the current state of the resource.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            ConflictResponseExample:
+              $ref: "#/components/examples/ConflictResponseExample"
+    UnSupportedMediaTypeResponse:
+      description: Unsupported Media Type, the server does not support the media type of the request.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            UnSupportedMediaTypeResponseExample:
+              $ref: "#/components/examples/UnSupportedMediaTypeResponseExample"

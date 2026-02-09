@@ -1,0 +1,702 @@
+openapi: 3.1.0
+info:
+  title: Admin User API
+  description: Store Admin user management.
+  version: 1.0.0
+servers:
+  - url: https://pro-dm.oreillyauto.com
+    description: Production server
+  - url: http://staging-pro-dm.oreillyauto.com
+    description: Staging server
+  - url: http://qa-pro-dm.oreillyauto.com
+    description: QA server
+  - url: http://dev-pro-dm.oreillyauto.com
+    description: Development server
+paths:
+  /api/v1/access-request:
+    post:
+      summary: The API will be used to accept user access requests with user details.
+      tags:
+        - public
+      description: API to request access.
+      operationId: access-request
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/g-recaptcha-token"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/Accept-Language"
+
+      requestBody:
+        description: accessrequest information
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessRequest'
+            examples:
+              AccessRequestExample:
+                $ref: '#/components/examples/AccessRequestExample'
+      responses:
+        '201':
+          description: No content.Access Request has been placed successfully.
+
+        '401':
+          description: Unauthorized, the user is not authorized to access this resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                UnauthorizedResponseExample:
+                  $ref: '#/components/examples/UnauthorizedResponseExample'
+        '400':
+          description: Bad request, invalid data provided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                BadRequestExampleResponse:
+                  $ref: '#/components/examples/BadRequestExampleResponse'
+                MissingAcceptLanguageHeaderResponseExample:
+                  $ref: '#/components/examples/MissingAcceptLanguageHeaderResponseExample'
+                MissingContentTypeHeaderResponseExample:
+                  $ref: '#/components/examples/MissingContentTypeHeaderResponseExample'
+                MissingAcceptHeaderResponseExample:
+                  $ref: '#/components/examples/MissingAcceptHeaderResponseExample'
+                MissingXRequestIDHeaderResponseExample:
+                  $ref: '#/components/examples/MissingXRequestIDHeaderResponseExample'
+                MissingReCaptchaTokenHeaderResponseExample:
+                  $ref: '#/components/examples/MissingReCaptchaTokenHeaderResponseExample'
+        '403':
+          description: Access Forbidden, the user does not have permission to access this resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                AccessionForibiddenResponseExample:
+                  $ref: '#/components/examples/AccessionForibiddenResponseExample'
+        '406':
+          description: Not Acceptable, the requested language is not supported.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                NotAcceptableResponseExample:
+                  $ref: '#/components/examples/NotAcceptableResponseExample'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                InternalServerErrorResponseExample:
+                  $ref: '#/components/examples/InternalServerErrorResponseExample'
+  /api/v1/activity-logs?shopId={shopId}&fromDate={fromDate}&toDate={toDate}&category={category}&loginName={loginName}:
+    get:
+      summary: The API will be used to fetch the activity logs of a shop.
+      tags:
+        - public
+      description: API to fetch activity logs for a specific shop.
+      operationId: get-activity-logs
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Content-Type"
+        - $ref: "#/components/parameters/X-CSRF-Token"
+        - $ref: "#/components/parameters/X-Request-ID"
+        - $ref: "#/components/parameters/Accept-Language"
+        - $ref: "#/components/parameters/shopId"
+        - $ref: "#/components/parameters/fromDate"
+        - $ref: "#/components/parameters/toDate"
+        - $ref:  "#/components/parameters/category"
+        - $ref: "#/components/parameters/loginName"
+      responses:
+        '200':
+          description: A paginated list of activity logs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityLogResponse'
+              examples:
+                sample:
+                  $ref: '#/components/examples/ActivityLogListSample'
+        '401':
+          description: Unauthorized, the user is not authorized to access this resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                UnauthorizedResponseExample:
+                  $ref: '#/components/examples/UnauthorizedResponseExample'
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                InternalServerErrorResponseExample:
+                  $ref: '#/components/examples/InternalServerErrorResponseExample'
+components:
+  schemas:
+    SupportedLanguages:
+      type: string
+      enum:
+        - en-US
+        - en-CA
+        - es-US
+        - es-MX
+        - fr-FR
+        - fr-CA
+
+      description: Supported language codes.
+      example: en-US
+
+    JobTitle:
+      type: string
+      enum:
+        - Administrative / Accounting
+        - Shop Manager
+        - Shop Owner
+        - Service Writer
+        - Technician
+      description: The job title of the customer.
+      example: "Shop Owner"
+
+    AccessRequest:
+      type: object
+      properties:
+        accountNumber:
+          type: integer
+          description: The customer's account number (if applicable).
+          example: "123456789"
+          x-field-extra-annotation: "@Max(value = 999999999, message = \"Account number must not be more than 9 digits.\")"
+        businessName:
+          type: string
+          description: The name of the business.
+          example: "John's Parts Shop"
+          x-pattern-message: Business name is required and must be a valid string.
+          x-field-extra-annotation: "@NotBlank(message = \"businessName must not be blank. Give a valid business name.\")
+            @NotNull(message = \"businessName must not be null. Give a valid business name.\")"
+        firstName:
+          type: string
+          description: The first name of the customer.
+          example: John
+          x-pattern-message: First name is required and must be a valid string.
+          x-field-extra-annotation: "@NotBlank(message = \"First Name must not be blank. Give a valid first name.\")
+            @NotNull(message = \"First Name must not be null. Give a valid first name.\")
+            @Pattern(regexp = \"^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$\", message = \"First Name is required and must contain at least one letter and no special characters.\")"
+        lastName:
+          type: string
+          description: The last name of the customer.
+          example: Doe
+          x-pattern-message: Last name is required and must be a valid string.
+          x-field-extra-annotation: "@NotBlank(message = \"Last Name must not be blank. Give a valid last name.\")
+            @NotNull(message = \"Last Name must not be null. Give a valid last name.\")
+            @Pattern(regexp = \"^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$\", message = \"Last Name is required and must contain at least one letter and no special characters.\")"
+        address:
+          $ref: '#/components/schemas/Address'
+        email:
+          type: string
+          format: email
+          description: The customer's email address.
+          example: john.doe@oreillyauto.com
+          x-pattern-message: A valid Email is required
+          x-field-extra-annotation: "@NotBlank(message = \"Email must not be blank. Give a valid email.\")
+           @NotNull(message = \"Email name must not be null. Give a valid email.\")
+           @Pattern(regexp = \"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}$\", message = \"Email is required and must be a valid email.\")"
+        phone:
+          type: string
+          description: The customer's phone number.
+          example: "1-417-312-4563"
+          x-pattern-message: "Please specify a valid phone number."
+          x-field-extra-annotation: "@NotBlank(message = \"Phone number must not be blank. Give a valid phone number.\")\n@NotNull(message = \"Phone number must not be null. Give a valid phone number.\")\n@Pattern(regexp = \"^(\\\\+?1[\\\\s-]?)?(\\\\(?[2-9][0-9]{2}\\\\)?[\\\\s-]?)[2-9][0-9]{2}[\\\\s-]?[0-9]{4}$\", message = \"Please specify a valid phone number.\")"
+        jobTitle:
+          $ref: '#/components/schemas/JobTitle'
+          x-field-extra-annotation: "@NotNull(message = \"jobTitle must not be null.Give a valid jobTitle.\")"
+        poRequired:
+          type: boolean
+          description: Indicates whether a purchase order is required.
+          example: false
+          x-field-extra-annotation: "@NotNull(message = \"poRequired must not be null.Give a valid poRequired.\")"
+        communicationLanguage:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupportedLanguages"
+          description: List of supported languages.
+          x-field-extra-annotation: "@NotEmpty(message = \"communicationLanguage must not be empty.\")\n@Size(min = 1, message = \"At least one communication language must be specified.\")"
+
+      required:
+        - businessName
+        - firstName
+        - lastName
+        - address
+        - email
+        - phone
+        - jobTitle
+        - poRequired
+        - communicationLanguage
+    Address:
+      type: object
+      properties:
+        streetAddress1:
+          type: string
+          description: The primary street address of the customer.
+          example: "123 Main St"
+          x-pattern-message: Street address 1 is required and must be a valid string.
+          x-field-extra-annotation: "@NotBlank(message = \"streetAddress1 must not be blank. Give a valid street address.\")
+            @NotNull(message = \"streetAddress1 must not be null. Give a valid street address.\")
+            @Pattern(regexp = \"^(?=.*[a-zA-Z])[a-zA-Z0-9 ]+$\", message = \"Street address 1 is required and must contain at least one letter and no special characters.\")"
+        streetAddress2:
+          type: string
+          description: The secondary street address of the customer (optional).
+          example: "Suite 400"
+        city:
+          type: string
+          description: The city of the customer's address.
+          example: "Springfield"
+          x-pattern-message: City must contain only letters
+          x-field-extra-annotation: "@NotBlank(message = \"city must not be blank. Give a valid city.\") @NotNull(message = \"city must not be null. Give a valid city.\") @Pattern(regexp = \"^[A-Za-z ]+$\", message = \"City must contain only letters\")"
+        state:
+          type: string
+          description: The state of the customer's address.
+          example: "MO"
+          x-pattern-message: State must be a valid 2-letter code (e.g., MO)
+          x-field-extra-annotation: "@NotBlank(message = \"state must not be blank. Give a valid state.\") @NotNull(message = \"state must not be null. Give a valid state.\") @Pattern(regexp = \"^[A-Z]{2}$\", message = \"State must be a valid 2-letter code (e.g., MO)\")"
+        zipCode:
+          type: string
+          description: The ZIP code of the customer's address.
+          example: "62701"
+          x-pattern-message: ZIP code must be 5 digits or 5+4 digits (e.g., 62701 or 62701-1234)
+          x-field-extra-annotation: "@NotBlank(message = \"zipCode must not be blank. Give a valid zip code.\")\n@NotNull(message = \"zipCode must not be null. Give a valid zip code.\")\n@Pattern(regexp = \"^\\\\d{5}(-\\\\d{4})?$\", message = \"ZIP code must be 5 digits or 5+4 digits (e.g., 62701 or 62701-1234)\")"
+      required:
+        - streetAddress1
+        - city
+        - state
+        - zipCode
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorDetail'
+      required:
+        - value
+    ErrorDetail:
+      type: object
+      properties:
+        code:
+          type: string
+        field:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
+    ActivityLog:
+      type: object
+      properties:
+        activityLogId:
+          type: integer
+          example: 1
+        eventCategory:
+          type: string
+          example: "User"
+        eventDescription:
+          type: string
+          example: "User logged in"
+        eventName:
+          type: string
+          example: "login"
+        targetUserId:
+          type: integer
+          example: 123
+        targetUserName:
+          type: string
+          example: "johndoe"
+        createdByUserId:
+          type: integer
+          example: 1
+        userName:
+          type: string
+          example: "admin"
+        shopId:
+          type: integer
+          example: 10
+        shopName:
+          type: string
+          example: "Main Shop"
+        companyId:
+          type: integer
+          example: 100
+        companyName:
+          type: string
+          example: "Acme Corp"
+        createdBy:
+          type: string
+          example: "admin"
+        createdTimestamp:
+          type: string
+          format: date-time
+          example: "2024-06-01T12:00:00Z"
+        modifiedTimestamp:
+          type: string
+          format: date-time
+          example: "2024-06-01T12:05:00Z"
+    ActivityLogResponse:
+      type: object
+      properties:
+        limit:
+          type: integer
+          example: 20
+        offset:
+          type: integer
+          example: 0
+        totalCount:
+          type: integer
+          example: 100
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityLog'
+  parameters:
+    Content-Type:
+      name: Content-Type
+      description: The content type of the request body.
+      in: header
+      required: true
+      schema:
+        type: string
+        enum:
+          - application/json
+    X-CSRF-Token:
+      name: X-CSRF-Token
+      description: CSRF token for security purposes.
+      in: header
+      required: true
+      schema:
+        type: string
+    g-recaptcha-token:
+      name: g-recaptcha-token
+      description: Invisible Recaptcha.
+      in: header
+      required: true
+      schema:
+        type: string
+    X-Request-ID:
+      name: X-Request-ID
+      description: Unique identifier for tracing the request.
+      in: header
+      required: true
+      schema:
+        type: string
+    Accept-Language:
+      name: Accept-Language
+      description: The language code for the request (RFC 2616 format).
+      in: header
+      required: true
+      schema:
+        $ref: '#/components/schemas/SupportedLanguages'
+    shopId:
+      name: shopId
+      description: The ID of the shop for which to fetch activity logs.
+      in: query
+      required: true
+      schema:
+        type: integer
+        example: 20202
+    fromDate:
+      name: fromDate
+      in: query
+      required: true
+      schema:
+        type: string
+        description: The start date for the activity logs in yyyy-mm-dd format.
+        example: "2023-09-27"
+    toDate:
+      name: toDate
+      in: query
+      required: true
+      schema:
+        type: string
+        description: The end date and time for the activity logs in yyyy-mm-dd format
+        example: "2023-01-31"
+    category:
+      name: category
+      in: query
+      required: false
+      schema:
+        type: string
+        description: The category of the activity logs to filter by.
+        example: "Login and Logout"
+    loginName:
+      name: loginName
+      in: query
+      required: false
+      schema:
+        type: string
+        description: The login name of the user to filter the activity logs.
+        example: "johndoe"
+
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+    BearerAuth:
+      type: http
+      scheme: bearer
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  examples:
+    AccessRequestExample:
+      value:
+        accountNumber: 123456789
+        businessName: Quick Repair Services
+        firstName: John
+        lastName: Doe
+        address:
+          streetAddress1: 123 Main St
+          streetAddress2: Suite 400
+          city: Springfield
+          state: MO
+          zipCode: 62701
+        email: john.doe@oreillyauto.com
+        phone: 222-333-4444
+        jobTitle: Shop Owner
+        poRequired: false
+        communicationLanguage:
+          - en-US
+          - es-US
+    ActivityLogListSample:
+      value:
+        limit: 20
+        offset: 0
+        totalCount: 100
+        items:
+          - activityLogId: 1
+            eventCategory: User
+            eventDescription: User logged in
+            eventName: login
+            targetUserId: 123
+            targetUserName: johndoe
+            createdByUserId: 1
+            userName: admin
+            shopId: 10
+            shopName: Main Shop
+            companyId: 100
+            companyName: Acme Corp
+            createdBy: admin
+            createdTimestamp: "2024-06-01T12:00:00Z"
+            modifiedTimestamp: "2024-06-01T12:05:00Z"
+          - activityLogId: 2
+            eventCategory: Order
+            eventDescription: Order placed
+            eventName: order_placed
+            targetUserId: 456
+            targetUserName: janedoe
+            createdByUserId: 1
+            userName: admin
+            shopId: 20
+            shopName: Secondary Shop
+            companyId: 200
+            companyName: Beta Corp
+            createdBy: admin
+            createdTimestamp: "2024-06-01T12:10:00Z"
+            modifiedTimestamp: "2024-06-01T12:15:00Z"
+    AccessionForibiddenResponseExample:
+      value:
+        code: FORBIDDEN_ACCESS
+        message: Access is Forbidden due to failure in Recaptcha validation.
+        details:
+          - code: RECAPTCHA_VALIDATION_FAILED
+            message: Failure in Recaptcha validation.
+    NotAcceptableResponseExample:
+      value:
+        code: 406 NOT_ACCEPTABLE
+        details:
+          - code: INVALID_ACCEPT-LANGUAGE
+            field: Accept-Language
+            message: Invalid value for Accept-Language
+    BadRequestExampleResponse:
+      value:
+        code: 400 BAD_REQUEST
+        message: 400 BAD_REQUEST Validation failure.
+        details:
+          - code: INVALID_PHONE
+            field: phone
+            message: Please specify a valid phone number.
+          - code: NOTNULL_PHONE
+            field: phone
+            message: Phone number must not be null. Give a valid phone number.
+          - code: NOTBLANK_PHONE
+            field: phone
+            message: Phone number must not be blank. Give a valid phone number.
+          - code: INVALID_ADDRESS
+            field: address
+            message: Address format is invalid.
+          - code: NOTNULL_JOB_TITLE
+            field: jobTitle
+            message: jobTitle must not be null.Give a valid jobTitle.
+          - code: INVALID_JOBTITLE
+            field: jobTitle
+            message: JSON parse error Cannot construct instance of `com.oreillyauto.accessrequest.dto.JobTitle`, problem Unexpected value
+          - code: NOTNULL_PO_REQUIRED
+            field: poRequired
+            message: poRequired must not be null.Give a valid poRequired.
+          - code: INVALID_POREQUIRED
+            field: poRequired
+            message: JSON parse error Cannot deserialize value of type `java.lang.Boolean` from String "2" only "true" or "false" recognized
+          - code: NOTEMPTY_COMMUNICATIONLANGUAGE
+            field: communicationLanguage
+            message: Communication language must not be empty.
+          - code: INVALID_COMMUNICATIONLANGUAGE
+            field: communicationLanguage
+            message: JSON parse error Cannot construct instance of `com.oreillyauto.accessrequest.dto.SupportedLanguages`, problem Unexpected value 'en-AU'
+          - code: SIZE_COMMUNICATIONLANGUAGE
+            field: communicationLanguage
+            message: At least one communication language must be specified.
+          - code: MAX_ACCOUNTNUMBER
+            field: accountNumber
+            message: Account number must not be more than 9 digits.
+          - code: INVALID_ACCOUNT_NUMBER
+            field: accountNumber
+            message: Account number format is invalid.
+          - code: INVALID_REQUEST
+            message: Numeric value out of range of int
+          - code: NOTNULL_BUSINESS_NAME
+            field: businessName
+            message: Business name must not be null. Give a valid business name.
+          - code: NOTBLANK_BUSINESS_NAME
+            field: businessName
+            message: Business name must not be blank. Give a valid business name.
+          - code: NOTNULL_FIRSTNAME
+            field: firstName
+            message: firstName must not be null. Give a valid first name
+          - code: NOTBLANK_FIRSTNAME
+            field: firstName
+            message: firstName must not be blank. Give a valid first name
+          - code: INVALID_FIRSTNAME,
+            field: firstName,
+            message: firstName is required and must be a valid string
+          - code: NOTNULL_LASTNAME
+            field: lastName
+            message: Last Name must not be null. Give a valid last name.
+          - code: NOTBLANK_LASTNAME
+            field: lastName
+            message: Last Name must not be blank. Give a valid last name.
+          - code: INVALID_LASTNAME
+            field: lastName
+            message: Last Name is required and must be a valid string
+          - code: INVALID_STREET_ADDRESS1
+            field: address.streetAddress1
+            message: Street address 1 must be a valid string.
+          - code: NOTNULL_ADDRESS.STREETADDRESS1
+            field: address.streetAddress1
+            message: streetAddress1 must not be null. Give a valid street address.
+          - code: NOTBLANK_ADDRESS.STREETADDRESS1
+            field: address.streetAddress1
+            message: streetAddress1 must not be blank. Give a valid street address.
+          - code: INVALID_ADDRESS.STREETADDRESS1
+            field: address.streetAddress1
+            message: Street address 1 is required and must contain at least one letter and no special characters.
+          - code: NOTNULL_ADDRESS.CITY
+            field: address.city
+            message: city must not be null. Give a valid city.
+          - code: NOTBLANK_ADDRESS.CITY
+            field: address.city
+            message: city must not be blank. Give a valid city.
+          - code: INVALID_ADDRESS.CITY
+            field: address.city
+            message: City must contain only letters.
+          - code: NOTNULL_ADDRESS.STATE
+            field: address.state
+            message: state must not be null. Give a valid state.
+          - code: NOTBLANK_ADDRESS.STATE
+            field: address.state
+            message: state must not be blank. Give a valid state.
+          - code: INVALID_ADDRESS.STATE
+            field: address.state
+            message: State must be a valid 2-letter code (e.g., MO).
+          - code: NOTNULL_ADDRESS.ZIPCODE
+            field: address.zipCode
+            message: zipCode must not be null. Give a valid zip code.
+          - code: NOTBLANK_ADDRESS.ZIPCODE
+            field: address.zipCode
+            message: zipCode must not be blank. Give a valid zip code.
+          - code: INVALID_ADDRESS.ZIPCODE
+            field: address.zipCode
+            message: ZIP code must be 5 digits or 5+4 digits (e.g., 62701 or 62701-1234)
+          - code: INVALID_EMAIL
+            field: email
+            message: Email is required and must be a valid email.
+          - code: NOTNULL_EMAIL
+            field: email
+            message: Email name must not be null. Give a valid email.
+          - code: NOTBLANK_EMAIL
+            field: email
+            message: Email must not be blank. Give a valid email.
+          - code: EMAIL_EMAIL
+            field: email
+            message: Email must be a well-formed email address.
+    MissingAcceptLanguageHeaderResponseExample:
+      value:
+        status: ERROR
+        message: MISSING_HEADER
+        errors:
+          - code: MISSING_ACCEPT-LANGUAGE
+            message: Required header 'Accept-Language' is not present.
+    MissingAcceptHeaderResponseExample:
+      value:
+        status: ERROR
+        message: MISSING_HEADER
+        errors:
+          - code: MISSING_ACCEPT
+            message: Required header 'Accept' is not present.
+    MissingXRequestIDHeaderResponseExample:
+      value:
+        status: ERROR
+        message: MISSING_HEADER
+        errors:
+          - code: MISSING_X-REQUEST-ID
+            message: Required header 'X-Request-ID' is not present.
+    MissingReCaptchaTokenHeaderResponseExample:
+      value:
+        status: ERROR
+        message: MISSING_HEADER
+        errors:
+          - code: MISSING_G-RECAPTCHA-TOKEN
+            message: Required header 'g-recaptcha-token' is not present.
+    MissingContentTypeHeaderResponseExample:
+      value:
+        status: ERROR
+        message: MISSING_HEADER
+        errors:
+          - code: MISSING_CONTENT-TYPE
+            message: Required header 'Content-Type' is not present.
+
+    InternalServerErrorResponseExample:
+      value:
+        status: ERROR
+        message: Internal server error
+        errors:
+          - code: GENERIC_ERROR
+            message: An internal server error occurred.
+    UnauthorizedResponseExample:
+      value:
+        code: UNAUTHORIZED_ACCESS
+        message: Unauthorized access to the resource.
+        details:
+          - code: UNAUTHORIZED
+            message: User is not authorized to perform this operation.
